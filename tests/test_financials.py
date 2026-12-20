@@ -138,3 +138,12 @@ def test_config_missing_file(tmp_path, monkeypatch):
     monkeypatch.delenv("SEC_EMAIL", raising=False)
     with pytest.raises(ConfigError):
         load_user_agent(tmp_path / "nope.toml")
+
+
+def test_config_override_wins(tmp_path, monkeypatch):
+    monkeypatch.setenv("SEC_NAME", "Env Name")
+    monkeypatch.setenv("SEC_EMAIL", "env@test.org")
+    assert load_user_agent(tmp_path / "none.toml") == "Env Name env@test.org"
+    assert load_user_agent(tmp_path / "none.toml", override=("Hosted", "h@test.org")) == "Hosted h@test.org"
+    with pytest.raises(ConfigError):
+        load_user_agent(tmp_path / "none.toml", override=("Your Name", "you@example.com"))

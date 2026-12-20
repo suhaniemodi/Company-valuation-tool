@@ -13,3 +13,6 @@ venv/
 
 # Excel exports
 *.xlsx
+
+# Streamlit secrets (your SEC details if you use them locally)
+.streamlit/secrets.toml

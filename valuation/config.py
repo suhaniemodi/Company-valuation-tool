@@ -16,11 +16,12 @@ class ConfigError(Exception):
     """Raised when the SEC contact details are missing or still placeholders."""
 
 
-def load_user_agent(config_path: Path = CONFIG_PATH) -> str:
+def load_user_agent(config_path: Path = CONFIG_PATH, override: tuple[str, str] | None = None) -> str:
     """Return the User-Agent string the SEC requires: "Name email".
 
     Looks in config.toml first. Environment variables SEC_NAME and SEC_EMAIL
-    override it (useful when deploying somewhere without a file).
+    override it. `override` (name, email), e.g. from Streamlit's hosted
+    secrets, takes priority over both.
     """
     name = email = ""
     if config_path.exists():
@@ -32,6 +33,8 @@ def load_user_agent(config_path: Path = CONFIG_PATH) -> str:
 
     name = os.environ.get("SEC_NAME", name).strip()
     email = os.environ.get("SEC_EMAIL", email).strip()
+    if override:
+        name, email = (x.strip() for x in override)
 
     if not name or email in PLACEHOLDER_EMAILS or "@" not in email:
         raise ConfigError(

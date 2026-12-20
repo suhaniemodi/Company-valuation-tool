@@ -155,8 +155,19 @@ def render_history(co: CompanyFinancials) -> None:
 st.title("Company Valuation")
 st.write("Enter a US stock ticker to pull its financials from SEC EDGAR.")
 
+def _secrets_contact() -> tuple[str, str] | None:
+    """Name and email from Streamlit's private secrets (used when the app is hosted online)."""
+    try:
+        sec = st.secrets.get("sec")
+    except Exception:  # no secrets file: normal when running on your own computer
+        return None
+    if not sec:
+        return None
+    return str(sec.get("name", "")), str(sec.get("email", ""))
+
+
 try:
-    user_agent = load_user_agent()
+    user_agent = load_user_agent(override=_secrets_contact())
 except ConfigError as exc:
     st.error(str(exc))
     st.stop()
