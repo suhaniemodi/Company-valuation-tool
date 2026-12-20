@@ -12,6 +12,7 @@ from valuation.history import ROWS, build_history, fmt, year_label
 from valuation.sec_client import SecDownloadError, TickerNotFound
 from ui_dcf import render_dcf
 from ui_comps import render_comps
+from ui_export import render_export
 
 st.set_page_config(page_title="Company Valuation", layout="wide")
 
@@ -201,4 +202,4 @@ with tab_dcf:
 with tab_comps:
     render_comps(co)
 with tab_export:
-    st.info("Excel export is coming in step 5.")
+    render_export(co)

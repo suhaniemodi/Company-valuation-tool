@@ -63,3 +63,10 @@ def test_app_end_to_end_with_peers(app):
 def test_dcf_tab_runs(app):
     assert not app.exception
     assert any(m.label == "Value per share" for m in app.metric)
+
+
+def test_export_tab_offers_download(app):
+    assert not app.exception
+    # Streamlit's test harness has no download_button accessor; check it rendered without errors
+    # and the tab text is present.
+    assert any("Export to Excel" in s.value for s in app.subheader)
