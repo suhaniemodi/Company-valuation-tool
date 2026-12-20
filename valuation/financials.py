@@ -144,6 +144,7 @@ class CompanyFinancials:
     fiscal_year_ends: list[str]                     # oldest -> newest, "YYYY-MM-DD"
     data: dict[str, dict[str, Value]]               # metric -> fiscal year end -> Value
     shares_outstanding: Value                       # latest count, for per-share value
+    prior_revenue: Value | None = None              # year before the window, for growth
     warnings: list[str] = field(default_factory=list)
 
     def get(self, metric: str, fy_end: str) -> Value:
@@ -193,14 +194,14 @@ def _source(fact: dict, tag: str, cik: int, taxonomy: str = "us-gaap") -> Source
     )
 
 
-def _find_fiscal_year_ends(facts: dict) -> list[str]:
+def _find_fiscal_year_ends(facts: dict, n: int = YEARS_OF_HISTORY) -> list[str]:
     """Use the annual periods of revenue, net income and operating cash flow."""
     ends: set[str] = set()
     for key in ("revenue", "net_income", "operating_cash_flow"):
         m = METRICS[key]
         for tag in m.tags:
             ends.update(_annual_facts(facts, m.taxonomy, tag, m.unit, "duration").keys())
-    return sorted(ends)[-YEARS_OF_HISTORY:]
+    return sorted(ends)[-n:]
 
 
 def _extract_metric(facts: dict, key: str, fy_ends: list[str], cik: int) -> dict[str, Value]:
@@ -284,6 +285,17 @@ def _assemble_derived(data: dict[str, dict[str, Value]], fy_ends: list[str]) -> 
             )
 
 
+# Banks and insurers don't report cost of revenue or capital expenditures the
+# way other companies do, so free cash flow (and a DCF built on it) doesn't
+# mean the same thing for them.
+FINANCIAL_COMPANY_TAGS = ("InterestAndDividendIncomeOperating", "Deposits", "PremiumsEarnedNet")
+
+
+def looks_like_financial_company(facts: dict) -> bool:
+    gaap = facts.get("facts", {}).get("us-gaap", {})
+    return any(tag in gaap for tag in FINANCIAL_COMPANY_TAGS)
+
+
 def build_financials(ticker: str, name: str, cik: int, facts: dict) -> CompanyFinancials:
     fy_ends = _find_fiscal_year_ends(facts)
     warnings: list[str] = []
@@ -291,6 +303,13 @@ def build_financials(ticker: str, name: str, cik: int, facts: dict) -> CompanyFi
         warnings.append("No annual (10-K) figures were found for this company in SEC data.")
     elif len(fy_ends) < YEARS_OF_HISTORY:
         warnings.append(f"Only {len(fy_ends)} fiscal year(s) of 10-K data found (wanted {YEARS_OF_HISTORY}).")
+
+    if looks_like_financial_company(facts):
+        warnings.append(
+            "This looks like a bank or insurer. Their filings don't separate cost of revenue or "
+            "capital expenditures the usual way, so free cash flow and a DCF based on it are "
+            "not reliable for this company."
+        )
 
     data = {key: _extract_metric(facts, key, fy_ends, cik) for key in METRICS}
     _assemble_derived(data, fy_ends)
@@ -301,7 +320,13 @@ def build_financials(ticker: str, name: str, cik: int, facts: dict) -> CompanyFi
         if n_missing:
             warnings.append(f"{LABELS[key]}: missing for {n_missing} of {len(fy_ends)} years.")
 
-    return CompanyFinancials(ticker.upper(), name, cik, fy_ends, data, shares, warnings)
+    # Revenue for the year before the 5-year window, so year 1 growth can be shown.
+    all_ends = _find_fiscal_year_ends(facts, YEARS_OF_HISTORY + 1)
+    prior = None
+    if len(all_ends) > len(fy_ends):
+        prior = _extract_metric(facts, "revenue", [all_ends[0]], cik)[all_ends[0]]
+
+    return CompanyFinancials(ticker.upper(), name, cik, fy_ends, data, shares, prior, warnings)
 
 
 def load_company(ticker: str, user_agent: str | None = None) -> CompanyFinancials:
