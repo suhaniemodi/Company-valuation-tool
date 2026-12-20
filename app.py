@@ -11,6 +11,7 @@ from valuation.financials import CompanyFinancials, Value, load_company
 from valuation.history import ROWS, build_history, fmt, year_label
 from valuation.sec_client import SecDownloadError, TickerNotFound
 from ui_dcf import render_dcf
+from ui_comps import render_comps
 
 st.set_page_config(page_title="Company Valuation", layout="wide")
 
@@ -198,6 +199,6 @@ with tab_hist:
 with tab_dcf:
     render_dcf(co)
 with tab_comps:
-    st.info("Comparable companies are coming in step 4.")
+    render_comps(co)
 with tab_export:
     st.info("Excel export is coming in step 5.")

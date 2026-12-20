@@ -49,7 +49,7 @@ def _source_line(v: Value) -> str:
 
 def _money_input(label: str, v: Value, key: str, help_: str) -> float | None:
     """Number input in $ millions, prefilled from filings; blank if missing."""
-    default = None if v.is_missing else round(v.value / 1e6, 1)
+    default = None if v.is_missing else v.value / 1e6
     x = st.number_input(f"{label} ($ millions)", value=default, step=100.0, format="%.1f",
                         key=key, help=help_, placeholder="Not in filings: enter a value")
     st.caption(_source_line(v))
@@ -102,7 +102,7 @@ def render_dcf(co: CompanyFinancials) -> None:
                             "Leases and short-term borrowings are not included; add them here if you want.")
         sh = co.shares_outstanding
         shares_m = st.number_input("Shares outstanding (millions)",
-                                   value=None if sh.is_missing else round(sh.value / 1e6, 3),
+                                   value=None if sh.is_missing else sh.value / 1e6,
                                    step=1.0, format="%.3f", key=k + "shares",
                                    placeholder="Not in filings: enter a value")
         st.caption(_source_line(sh) + (f" · {sh.note}" if sh.note and "WARNING" not in sh.note else ""))
