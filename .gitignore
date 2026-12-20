@@ -1,5 +1,5 @@
 # Your personal SEC contact details — never commit this file
-config.toml
+/config.toml
 
 # Downloaded SEC data cache
 .cache/
