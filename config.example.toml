@@ -1,0 +1,11 @@
+# Copy this file to config.toml and fill in your own details.
+# config.toml is listed in .gitignore, so it stays on your computer and
+# is never uploaded to GitHub.
+#
+# Why: the SEC asks every program that downloads its data to identify
+# itself with a name and an email address, so it can contact you if
+# something goes wrong. See https://www.sec.gov/os/accessing-edgar-data
+
+[sec]
+name = "Your Name"
+email = "you@example.com"

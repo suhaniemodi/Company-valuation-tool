@@ -1,0 +1,15 @@
+# Your personal SEC contact details — never commit this file
+config.toml
+
+# Downloaded SEC data cache
+.cache/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+
+# Excel exports
+*.xlsx
