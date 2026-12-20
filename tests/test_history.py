@@ -63,3 +63,12 @@ def test_growth_missing_without_prior_year():
     co = build_financials("T", "Test", 1, facts)
     assert co.prior_revenue is None
     assert build_history(co)["revenue_growth"][co.fiscal_year_ends[0]].is_missing
+
+
+def test_cagr():
+    from valuation.history import cagr
+    ends = ["a", "b", "c"]
+    v = cagr({"a": Value(100), "b": Value(1), "c": Value(121)}, ends)
+    assert abs(v.value - 0.10) < 1e-12
+    assert cagr({"a": Value(-1), "b": Value(1), "c": Value(121)}, ends).is_missing
+    assert cagr({"a": Value.missing("x"), "b": Value(1), "c": Value(121)}, ends).is_missing

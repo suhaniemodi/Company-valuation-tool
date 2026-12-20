@@ -10,6 +10,7 @@ from valuation.config import ConfigError, load_user_agent
 from valuation.financials import CompanyFinancials, Value, load_company
 from valuation.history import ROWS, build_history, fmt, year_label
 from valuation.sec_client import SecDownloadError, TickerNotFound
+from ui_dcf import render_dcf
 
 st.set_page_config(page_title="Company Valuation", layout="wide")
 
@@ -195,7 +196,7 @@ tab_hist, tab_dcf, tab_comps, tab_export = st.tabs(["History", "DCF", "Comparabl
 with tab_hist:
     render_history(co)
 with tab_dcf:
-    st.info("The DCF is coming in step 3.")
+    render_dcf(co)
 with tab_comps:
     st.info("Comparable companies are coming in step 4.")
 with tab_export:

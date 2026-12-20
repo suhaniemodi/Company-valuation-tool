@@ -121,3 +121,20 @@ def fmt(value: float | None, kind: str) -> str:
 
 def year_label(fy_end: str) -> str:
     return f"FY ending {fy_end}"
+
+
+def cagr(by_year: dict[str, Value], fy_ends: list[str]) -> Value:
+    """Compound annual growth rate from the first to the last year.
+
+    Only calculated when both ends are reported and positive.
+    """
+    if len(fy_ends) < 2:
+        return Value.missing("Need at least two years")
+    first, last = by_year[fy_ends[0]], by_year[fy_ends[-1]]
+    if first.is_missing or last.is_missing:
+        return Value.missing("First or last year is missing")
+    if first.value <= 0 or last.value <= 0:
+        return Value.missing("Can't calculate growth when a value is zero or negative")
+    n = len(fy_ends) - 1
+    return Value((last.value / first.value) ** (1 / n) - 1, first.sources + last.sources,
+                 note=f"calculated: ({fy_ends[-1]} ÷ {fy_ends[0]})^(1/{n}) − 1")
